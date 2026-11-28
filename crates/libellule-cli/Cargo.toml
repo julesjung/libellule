@@ -8,7 +8,7 @@ license = { workspace = true }
 publish = false
 
 [dependencies]
-inquire = { version = "0.9.4", features = ["date"] }
+inquire = { version = "0.9.5", features = ["date"] }
 libellule = { workspace = true, features = ["rustls"] }
 time = { workspace = true, features = ["macros"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
