@@ -77,9 +77,9 @@ fn ios_bindings(library_paths: (&str, &str)) -> Result<(), Box<dyn std::error::E
     cmd!(
         "cargo",
         "run",
-        "--bin",
+        "-p",
         "uniffi-bindgen",
-        "--release",
+        "--",
         "generate",
         "--library",
         library_paths.0,
