@@ -6,46 +6,46 @@
 //
 
 import SwiftUI
+import SwiftData
 import LibelluleKit
 
 struct GradesView: View {
-    @State var store: GradesStore
+    @Environment(\.syncService) private var sync
+    @Query private var grades: [CachedPeriod]
+    let defaultPeriod: String
+
+    init(defaultPeriod: String) {
+        self.defaultPeriod = defaultPeriod
+        self._grades = Query(FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == defaultPeriod }))
+    }
     
     var body: some View {
-        NavigationStack {
-            LoadableView(state: store.grades, retry: { await store.loadGrades() }) { gradesData in
-                if gradesData.assignments.isEmpty {
-                    ContentUnavailableView("Aucune note", systemImage: "text.page.slash.fill", description: Text("Aucune note pour cette période"))
+        NavigationView {
+            Group {
+                if let grades = self.grades.first {
+                    gradesList(assignments: grades.assignments)
                 } else {
-                    List(gradesData.assignments, id: \.self) { assignment in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(assignment.subject.name).lineLimit(1)
-                                Text(assignment.label).font(.caption).lineLimit(1)
-                            }
-                            Spacer()
-                            switch assignment.grade {
-                            case .graded(let grade):
-                                Text("\(grade)/\(assignment.scale)")
-                            case .absent:
-                                Text("Absent")
-                            default:
-                                Text("Non Noté")
-                            }
-                        }
-                    }
-                    .listStyle(.plain)
+                    ContentUnavailableView("Pas de notes", systemImage: "graph.2d", description: Text("Aucune note pour cette période"))
                 }
             }
             .task {
-                await store.loadGrades()
+                await sync.refreshGradesIfStale(defaultPeriod)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Picker("Période", selection: $store.selectedPeriod) {
-                        ForEach(store.periods, id: \.id) { period in
-                            Text(period.name).tag(period)
-                        }
+            .refreshable {
+                await sync.refreshGrades(defaultPeriod)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    func gradesList(assignments: [Assignment]) -> some View {
+        let groupedBySubject = Dictionary(grouping: assignments, by: \.subject)
+        
+        List {
+            ForEach(groupedBySubject.sorted { $0.key.name < $1.key.name }, id: \.key) { subject, assignments in
+                Section(subject.name) {
+                    ForEach(assignments.sorted { $0.date < $1.date }, id: \.id) { assignment in
+                        Text(assignment.label)
                     }
                 }
             }

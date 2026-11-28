@@ -59,11 +59,10 @@ actor SyncService {
         
         do {
             let parameters = try await withClient { client in
-                let periods = client.periods().map { StoredPeriod(id: $0.id, name: $0.name) }
-                let defaultPeriodId = client.defaultPeriod()
+                let defaultPeriod = client.defaultPeriod()
                 let boundaryDates = client.boundaryDates()
                 
-                return AppParameters(instanceUrl: url, periods: periods, defaultPeriodId: defaultPeriodId, startDate: boundaryDates.start, endDate: boundaryDates.end)
+                return AppParameters(instanceUrl: url, defaultPeriod: defaultPeriod, startDate: boundaryDates.start, endDate: boundaryDates.end)
             }
             
             return parameters
@@ -152,6 +151,34 @@ actor SyncService {
         }
         
         modelContext.insert(CachedMenu(date: date, menu: menu))
+        
+        try? modelContext.save()
+    }
+    
+    func refreshGradesIfStale(_ period: String) async {
+        if let existing = try? modelContext.fetch(
+            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == period })
+        ),
+           let fetchedAt = existing.first?.fetchedAt,
+           Date.now.timeIntervalSince(fetchedAt) < 15 * 60 {
+            return
+        }
+
+        await refreshGrades(period)
+    }
+    
+    func refreshGrades(_ period: String) async {
+        guard let grades = try? await withClient({ client in
+            return try! await client.grades(periodName: period)
+        }) else { return }
+        
+        if let existing = try? modelContext.fetch(
+            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == period })
+        ).first {
+            modelContext.delete(existing)
+        }
+                
+        modelContext.insert(CachedPeriod(period: period, grades: grades))
         
         try? modelContext.save()
     }

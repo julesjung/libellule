@@ -9,7 +9,6 @@ import SwiftUI
 import LibelluleKit
 
 struct LessonView: View {
-    @Environment(\.colorScheme) var colorScheme
     let lesson: CachedLesson
 
     var body: some View {

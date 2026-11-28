@@ -50,6 +50,7 @@ pub(crate) fn parameters(
         fullname: raw_user.resources.label,
         kind: raw_user.resources.group,
     };
+
     let tabs_periods = raw_user
         .resources
         .tabs_periods
@@ -101,7 +102,7 @@ impl TryFrom<protocol::TabPeriods> for (model::Tab, model::TabPeriods) {
                         .into_iter()
                         .map(model::Period::from)
                         .collect(),
-                    default: value.default.0.id.unwrap(),
+                    default: value.default.0.name,
                 },
             )
         })

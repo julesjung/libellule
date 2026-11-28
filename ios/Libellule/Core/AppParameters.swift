@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import LibelluleKit
 
 private struct AppParametersKey: EnvironmentKey {
     static var defaultValue: AppParameters?
@@ -20,15 +21,9 @@ extension EnvironmentValues {
 
 nonisolated struct AppParameters: Codable {
     var instanceUrl: String
-    var periods: [StoredPeriod]
-    var defaultPeriodId: String
+    var defaultPeriod: String
     var startDate: String
     var endDate: String
-}
-
-nonisolated struct StoredPeriod: Codable {
-    var id: String
-    var name: String
 }
 
 enum AppError: Error {

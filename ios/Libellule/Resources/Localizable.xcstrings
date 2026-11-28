@@ -10,6 +10,9 @@
     "Aucun devoir" : {
 
     },
+    "Aucune note pour cette période" : {
+
+    },
     "Chargement de l'utilsateur" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -110,7 +113,6 @@
       }
     },
     "Notes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -121,6 +123,9 @@
       }
     },
     "Pas de menu" : {
+
+    },
+    "Pas de notes" : {
 
     },
     "Plat" : {

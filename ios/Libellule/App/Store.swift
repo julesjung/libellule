@@ -12,7 +12,7 @@ nonisolated enum Store {
     static let container = makeContainer()
     
     private static func makeContainer() -> ModelContainer {
-        let schema = Schema([CachedDay.self, CachedHomework.self, CachedMenu.self])
+        let schema = Schema([CachedDay.self, CachedHomework.self, CachedMenu.self, CachedPeriod.self])
         let configuration = ModelConfiguration()
         
         if let container = try? ModelContainer(for: schema, configurations: configuration) {
