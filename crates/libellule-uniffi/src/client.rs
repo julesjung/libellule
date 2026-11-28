@@ -30,7 +30,7 @@ impl Client {
         self.inner.default_period()
     }
 
-    pub async fn get_grades(&self, period: &Period) -> Result<GradesData, Error> {
+    pub async fn grades(&self, period: &Period) -> Result<GradesData, Error> {
         let grades = self.inner.grades(period).await?;
 
         Ok(grades)
