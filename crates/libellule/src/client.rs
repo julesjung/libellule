@@ -11,7 +11,7 @@ use crate::convert::{grades_data, homework, parameters, timetable};
 use crate::crypto::{aes_decrypt, aes_encrypt};
 use crate::error::{AuthenticationError, ConversionError, Error};
 use crate::instance::Instance;
-use crate::model::{BoundaryDates, GradesData, Homework, Menu, Parameters, Period, Tab, Timetable};
+use crate::model::{BoundaryDates, GradesData, Homework, Menu, Parameters, Tab, Timetable};
 use crate::protocol::{self, AuthenticationData, Function, IndentificationData, UserParameters};
 use crate::session::{FunctionContext, Session};
 use crate::time::{format_date, format_datetime};
@@ -137,7 +137,7 @@ impl Client {
     }
 
     /// Returns the available grades periods.
-    pub fn periods(&self) -> Vec<Period> {
+    pub fn periods(&self) -> Vec<String> {
         self.parameters
             .tabs
             .periods
@@ -145,9 +145,12 @@ impl Client {
             .expect("grades tab not found")
             .periods
             .clone()
+            .into_iter()
+            .map(|period| period.name)
+            .collect()
     }
 
-    /// Returns the `id` for the default [`Period`].
+    /// Returns the `name` for the default [`Period`].
     pub fn default_period(&self) -> String {
         self.parameters
             .tabs
@@ -158,8 +161,19 @@ impl Client {
             .clone()
     }
 
-    /// Fetches the Grades for a specific `period`.
-    pub async fn grades(&self, period: &Period) -> Result<GradesData, Error> {
+    /// Fetches the Grades for a specific `period` name.
+    pub async fn grades(&self, period_name: &str) -> Result<GradesData, Error> {
+        let period = self
+            .parameters
+            .tabs
+            .periods
+            .get(&Tab::Grades)
+            .unwrap()
+            .periods
+            .iter()
+            .find(|period| period.name == period_name)
+            .expect("period not found");
+
         let data = json!({
             "Periode": period
         });

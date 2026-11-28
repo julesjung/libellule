@@ -1,0 +1,24 @@
+//
+//  CachedGrades.swift
+//  Libellule
+//
+//  Created by Jules Jung on 24/10/2026.
+//
+
+import Foundation
+import SwiftData
+import LibelluleKit
+
+@Model
+final class CachedPeriod {
+    var name: String
+    var assignments: [Assignment]
+    var fetchedAt: Date
+
+    init(period: String, grades: GradesData) {
+        self.name = period
+        self.assignments = grades.assignments
+        self.fetchedAt = .now
+    }
+}
+

@@ -22,7 +22,7 @@ impl Client {
 
 #[uniffi::export(async_runtime = "tokio")]
 impl Client {
-    pub fn periods(&self) -> Vec<Period> {
+    pub fn periods(&self) -> Vec<String> {
         self.inner.periods()
     }
 
@@ -30,8 +30,8 @@ impl Client {
         self.inner.default_period()
     }
 
-    pub async fn grades(&self, period: &Period) -> Result<GradesData, Error> {
-        let grades = self.inner.grades(period).await?;
+    pub async fn grades(&self, period_name: &str) -> Result<GradesData, Error> {
+        let grades = self.inner.grades(period_name).await?;
 
         Ok(grades)
     }

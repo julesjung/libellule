@@ -33,8 +33,12 @@ struct RootView: View {
         }()
         
         TabView(selection: $currentTab) {
-            Tab("EDT", systemImage: "calendar.day.timeline.left", value: .timetable) {
+            Tab("EDT", systemImage: "calendar.day.timeline.left", value: AppTab.timetable) {
                 TimetableView(datesRange: datesRange)
+            }
+            
+            Tab("Notes", systemImage: "graph.2d", value: .grades) {
+                GradesView(defaultPeriod: appParameters.defaultPeriod)
             }
             
             Tab("Devoirs", systemImage: "checkmark.square", value: .homework) {
@@ -45,5 +49,5 @@ struct RootView: View {
 }
 
 enum AppTab {
-    case home, timetable, homework
+    case home, timetable, homework, grades
 }

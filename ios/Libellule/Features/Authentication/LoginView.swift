@@ -29,7 +29,7 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
-            VStack {
+            Form {
                 HStack {
                     Image(systemName: "link")
                     TextField("URL de l'instance PRONOTE", text: $url)
@@ -40,9 +40,6 @@ struct LoginView: View {
                             focusedField = .username
                         }
                 }
-                .padding()
-                .textFieldStyle(.plain)
-                .glassEffect()
                 
                 HStack {
                     Image(systemName: "person.crop.circle")
@@ -54,8 +51,6 @@ struct LoginView: View {
                             focusedField = .password
                         }
                 }
-                .padding()
-                .glassEffect()
                 
                 HStack {
                     Image(systemName: "key")
@@ -69,9 +64,7 @@ struct LoginView: View {
                             }
                         }
                 }
-                .padding()
-                .glassEffect()
-                
+            
                 Button {
                     Task {
                         await login()
@@ -85,14 +78,9 @@ struct LoginView: View {
                     }
                 }
                 .disabled(loading || url.isEmpty || username.isEmpty || password.isEmpty)
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .buttonSizing(.flexible)
             }
             .autocorrectionDisabled(true)
             .textInputAutocapitalization(.never)
-            .textFieldStyle(.plain)
-            .padding()
             .alert(error: $error) {
                 Button(role: .confirm) {
                     error = nil
