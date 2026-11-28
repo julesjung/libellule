@@ -62,6 +62,13 @@ fn lesson(
         };
     }
 
+    if raw.educational_activity {
+        subject = Some(model::TimetableSubject {
+            id: raw.id.clone(),
+            name: raw.reason.unwrap(),
+        })
+    }
+
     Ok(model::Lesson {
         id: raw.id,
         kind: raw.kind,

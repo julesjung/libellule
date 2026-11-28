@@ -22,7 +22,7 @@ pub(crate) struct Lesson {
     #[serde(rename = "N")]
     pub(crate) id: String,
 
-    #[serde(rename = "G")]
+    #[serde(rename = "G", default)]
     pub(crate) kind: u32,
 
     #[serde(rename = "place")]
@@ -34,11 +34,17 @@ pub(crate) struct Lesson {
     #[serde(rename = "estAnnule", default)]
     pub(crate) cancelled: bool,
 
-    #[serde(rename = "ListeContenus")]
+    #[serde(rename = "ListeContenus", default = "default_information")]
     pub(crate) information: ValueWrapper<Vec<LessonInformation>>,
 
     #[serde(rename = "CouleurFond")]
     pub(crate) color: String,
+
+    #[serde(rename = "estSortiePedagogique", default)]
+    pub(crate) educational_activity: bool,
+
+    #[serde(rename = "motif")]
+    pub(crate) reason: Option<String>,
 }
 
 #[derive(Deserialize, Debug)]
@@ -51,4 +57,11 @@ pub(crate) struct LessonInformation {
 
     #[serde(rename = "G")]
     pub(crate) kind: u32,
+}
+
+fn default_information() -> ValueWrapper<Vec<LessonInformation>> {
+    ValueWrapper {
+        kind: 24,
+        value: vec![],
+    }
 }
