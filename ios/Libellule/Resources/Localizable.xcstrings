@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "/%@" : {
+
+    },
+    "Abs." : {
+
+    },
     "Accompagnement" : {
 
     },
@@ -8,9 +14,6 @@
 
     },
     "Aucun devoir" : {
-
-    },
-    "Aucune note pour cette période" : {
 
     },
     "Chargement de l'utilsateur" : {
@@ -71,6 +74,9 @@
     "Devoirs" : {
 
     },
+    "Dispensé" : {
+
+    },
     "EDT" : {
 
     },
@@ -80,7 +86,13 @@
     "Hello, World!" : {
 
     },
+    "Inapte" : {
+
+    },
     "Le menu n'a été renseigné pour cette date" : {
+
+    },
+    "Les notes de cette période apparaîtront ici" : {
 
     },
     "Menu" : {
@@ -102,6 +114,9 @@
         }
       }
     },
+    "Moy." : {
+
+    },
     "Nom d'utilisateur" : {
       "localizations" : {
         "fr" : {
@@ -111,6 +126,12 @@
           }
         }
       }
+    },
+    "Non Noté" : {
+
+    },
+    "Non Rendu" : {
+
     },
     "Notes" : {
       "localizations" : {

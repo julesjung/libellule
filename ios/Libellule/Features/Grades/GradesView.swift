@@ -25,7 +25,7 @@ struct GradesView: View {
                 if let grades = self.grades.first {
                     gradesList(assignments: grades.assignments)
                 } else {
-                    ContentUnavailableView("Pas de notes", systemImage: "graph.2d", description: Text("Aucune note pour cette période"))
+                    ContentUnavailableView("Pas de notes", systemImage: "graph.2d", description: Text("Les notes de cette période apparaîtront ici"))
                 }
             }
             .task {
@@ -43,12 +43,59 @@ struct GradesView: View {
         
         List {
             ForEach(groupedBySubject.sorted { $0.key.name < $1.key.name }, id: \.key) { subject, assignments in
-                Section(subject.name) {
+                Section {
                     ForEach(assignments.sorted { $0.date < $1.date }, id: \.id) { assignment in
-                        Text(assignment.label)
+                        assignmentListItem(assignment: assignment)
+                    }
+                } header: {
+                    HStack {
+                        Text(subject.name)
+                        Spacer()
+                        Text("Moy.")
                     }
                 }
             }
         }
+    }
+    
+    @ViewBuilder
+    func assignmentListItem(assignment: Assignment) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                if !assignment.label.isEmpty {
+                    Text(assignment.label)
+                    Text(assignment.date).font(.caption)
+                } else {
+                    Text(assignment.date)
+                }
+            }
+            Spacer()
+            switch assignment.grade {
+            case .graded(let grade):
+                HStack(spacing: 0.0) {
+                    Text(grade)
+                    Text("/\(assignment.scale)").foregroundStyle(.gray)
+                }.monospaced()
+            case .absent:
+                Text("Abs.")
+            case .exempted:
+                Text("Dispensé")
+            case .notGraded:
+                Text("Non Noté")
+            case .unfit:
+                Text("Inapte")
+            case .notSubmitted:
+                Text("Non Rendu")
+            case .absentZero:
+                Text("Abs.")
+            case .notSubmittedZero:
+                Text("Non Rendu")
+            }
+        }
+    }
+    
+    @ViewBuilder
+    func assignmentDetails(assignment: Assignment) -> some View {
+        Text(assignment.label)
     }
 }
