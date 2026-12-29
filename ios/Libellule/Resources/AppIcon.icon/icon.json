@@ -1,14 +1,32 @@
 {
-  "fill" : {
-    "automatic-gradient" : "display-p3:0.00000,0.63922,0.42353,1.00000"
-  },
+  "fill-specializations" : [
+    {
+      "value" : {
+        "automatic-gradient" : "display-p3:0.00000,0.63922,0.42353,1.00000"
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : "automatic"
+    }
+  ],
   "groups" : [
     {
       "layers" : [
         {
-          "fill" : {
-            "solid" : "srgb:0.98039,0.85490,0.36863,1.00000"
-          },
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.98039,0.85490,0.36863,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "automatic-gradient" : "display-p3:0.00000,0.63922,0.42353,1.00000"
+              }
+            }
+          ],
           "image-name" : "dragonfly.svg",
           "name" : "dragonfly",
           "position" : {
