@@ -133,9 +133,6 @@
     "Moyenne du groupe" : {
 
     },
-    "Moyenne générale estimée" : {
-
-    },
     "Nom d'utilisateur" : {
       "localizations" : {
         "fr" : {
@@ -178,6 +175,9 @@
 
     },
     "Pas de notes" : {
+
+    },
+    "Période" : {
 
     },
     "Plat" : {

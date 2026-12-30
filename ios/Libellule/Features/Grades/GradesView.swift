@@ -11,30 +11,35 @@ import LibelluleKit
 
 struct GradesView: View {
     @Environment(\.syncService) private var sync
-    @Query private var grades: [CachedPeriod]
-    let defaultPeriod: String
+    @State private var selectedPeriod: String
     @State private var selectedAssignment: Assignment?
     @State private var collapsed: Set<GradeSubject.ID> = []
-
+    @Query private var periods: [CachedPeriod]
+    
     init(defaultPeriod: String) {
-        self.defaultPeriod = defaultPeriod
-        self._grades = Query(FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == defaultPeriod }))
+        selectedPeriod = defaultPeriod
     }
     
     var body: some View {
         NavigationStack {
             Group {
-                if let grades = self.grades.first {
+                if let grades = self.periods.first(where: { $0.name == selectedPeriod }) {
                     gradesList(assignments: grades.assignments)
                 } else {
                     ContentUnavailableView("Pas de notes", systemImage: "graph.2d", description: Text("Les notes de cette période apparaîtront ici"))
                 }
             }
-            .task {
-                await sync.refreshGradesIfStale(defaultPeriod)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Picker("Période", selection: $selectedPeriod) {
+                        ForEach(periods, id: \.name) { period in
+                            Text(period.name).tag(period)
+                        }
+                    }
+                }
             }
-            .refreshable {
-                await sync.refreshGrades(defaultPeriod)
+            .task {
+                await sync.refreshGradesIfStale(selectedPeriod)
             }
         }
     }
@@ -51,21 +56,22 @@ struct GradesView: View {
         }()
         
         List {
-            VStack {
-                Text("Moyenne générale estimée")
+            Section {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(overallAverage(averages: Array(averages.values)), format: .number.precision(.fractionLength(0...2))).font(.system(size: 48, weight: .bold, design: .rounded))
                     Text("/20").font(.system(size: 32)).foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityElement(children: .combine)
             }
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
-            .accessibilityElement(children: .combine)
+            .padding()
             
             ForEach(groupedBySubject.sorted { $0.key.name < $1.key.name }, id: \.key) { subject, assignments in
                 Section {
                     if !collapsed.contains(subject.id) {
-                        ForEach(assignments.sorted { $0.date < $1.date }, id: \.id) { assignment in
+                        ForEach(assignments.sorted { $0.date > $1.date }, id: \.id) { assignment in
                             Button {
                                 selectedAssignment = assignment
                             } label: {
@@ -88,16 +94,21 @@ struct GradesView: View {
                             Text(averages[subject]!, format: .number.precision(.fractionLength(0...2)))
                             Image(systemName: "chevron.right")
                                 .rotationEffect(.degrees(collapsed.contains(subject.id) ? 0 : 90))
+                                .foregroundStyle(.accent)
+                                .font(.caption)
                         }
                     }
-                    .foregroundStyle(.secondary)
-                    .fontWeight(.semibold)
+                    .buttonStyle(.plain)
                 }
+                .listSectionSeparator(.visible)
             }
         }
-        .listStyle(.sidebar)
+        .listStyle(.plain)
+        .refreshable {
+            await sync.refreshGrades(selectedPeriod)
+        }
         .sheet(item: $selectedAssignment) { assignment in
-            assignmentDetails(assignment: assignment)
+            GradeDetails(assignment: assignment)
         }
     }
     
@@ -159,9 +170,9 @@ struct GradesView: View {
             VStack(alignment: .leading) {
                 if !assignment.label.isEmpty {
                     Text(assignment.label)
-                    Text(assignment.date).font(.caption)
+                    Text(FFIDate.date.date(from: assignment.date)!, format: .dateTime.weekday(.wide).day().month(.wide)).font(.caption)
                 } else {
-                    Text(assignment.date)
+                    Text(FFIDate.date.date(from: assignment.date)!, format: .dateTime.weekday(.wide).day().month(.wide))
                 }
             }
             Spacer()
@@ -185,101 +196,6 @@ struct GradesView: View {
                 Text("Abs.")
             case .notSubmittedZero:
                 Text("Non Rendu")
-            }
-        }
-    }
-    
-    @ViewBuilder
-    func assignmentDetails(assignment: Assignment) -> some View {
-        NavigationStack {
-            VStack {
-                List {
-                    Section {
-                        VStack(spacing: 16) {
-                            HStack(alignment: .lastTextBaseline, spacing: 4) {
-                                switch assignment.grade {
-                                case .graded(let grade):
-                                    Text(grade).font(.system(size: 48, weight: .bold, design: .rounded))
-                                    Text("/\(assignment.scale)").font(.system(size: 32)).foregroundStyle(.secondary)
-                                    HStack(alignment: .lastTextBaseline, spacing: 2) {
-                                        Image(systemName: "multiply")
-                                        Text(assignment.coefficient, format: .number.precision(.fractionLength(0...2)))
-                                    }
-                                    .font(.title2.weight(.semibold))
-                                    .foregroundStyle(.accent)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 4)
-                                    .background(Color(.secondarySystemGroupedBackground), in: .capsule)
-                                    .padding(.leading, 8)
-                                case .absent:
-                                    Text("Abs.")
-                                case .exempted:
-                                    Text("Dispensé")
-                                case .notGraded:
-                                    Text("Non Noté")
-                                case .unfit:
-                                    Text("Inapte")
-                                case .notSubmitted:
-                                    Text("Non Rendu")
-                                case .absentZero:
-                                    Text("Abs.")
-                                case .notSubmittedZero:
-                                    Text("Non Rendu")
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .accessibilityElement(children: .combine)
-                    }
-                    
-                    Section {
-                        if !assignment.label.isEmpty {
-                            LabeledContent("Titre") {
-                                Text(assignment.label)
-                            }
-                        }
-                        
-                        LabeledContent("Date") {
-                            Text(assignment.date)
-                        }
-                        
-                        LabeledContent("Moyenne du groupe") {
-                            Text("\(assignment.average)/\(assignment.scale)")
-                        }
-                        
-                        LabeledContent("Note la plus haute") {
-                            Text("\(assignment.maxGrade)/\(assignment.scale)")
-                        }
-                        
-                        LabeledContent("Note la plus basse") {
-                            Text("\(assignment.minGrade)/\(assignment.scale)")
-                        }
-                        
-                        if assignment.optional {
-                            Text("Devoir facultatif")
-                        }
-                        
-                        if assignment.bonus {
-                            Text("Note bonus")
-                        }
-                        
-                        if assignment.normalized {
-                            Text("Note ramenée sur 20 dans le calcul de la moyenne")
-                        }
-                    }
-                }
-            }
-            .navigationTitle(Text(assignment.subject.name))
-            .navigationBarTitleDisplayMode(.inline)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-            .toolbar {
-                ToolbarItem {
-                    Button(role: .close) {
-                        selectedAssignment = nil
-                    }
-                }
             }
         }
     }

@@ -1,3 +1,5 @@
+use time::Date;
+
 #[derive(Debug)]
 pub struct GradesData {
     pub subjects: Vec<GradeSubject>,
@@ -17,7 +19,7 @@ pub struct Assignment {
     pub grade: Grade,
     pub scale: String,
     pub coefficient: f32,
-    pub date: String,
+    pub date: Date,
     pub subject: GradeSubject,
     pub average: String,
     pub min_grade: String,
