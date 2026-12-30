@@ -79,7 +79,11 @@ actor SyncService {
                     ))
                     
                     if count == 0 {
-                        modelContext.insert(CachedPeriod(period: period, grades: GradesData(subjects: [], assignments: [])))
+                        modelContext.insert(CachedPeriod(
+                            period: period,
+                            grades: GradesData(subjects: [], assignments: []),
+                            fetchedAt: .distantPast)
+                        )
                     }
                 }
                 

@@ -19,11 +19,11 @@ final class CachedPeriod {
     var assignments: [Assignment]
     var fetchedAt: Date
 
-    init(period: String, grades: GradesData) {
+    init(period: String, grades: GradesData, fetchedAt: Date = .now) {
         self.name = period
         self.subjects = grades.subjects
         self.assignments = grades.assignments
-        self.fetchedAt = .now
+        self.fetchedAt = fetchedAt
     }
 }
 
