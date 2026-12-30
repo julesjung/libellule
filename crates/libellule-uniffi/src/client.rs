@@ -1,7 +1,7 @@
 use time::Date;
 
 use libellule::error::Error;
-use libellule::model::{BoundaryDates, GradesData, Homework, Menu, Period, Timetable};
+use libellule::model::{BoundaryDates, GradesData, Homework, Menu, Timetable};
 
 use crate::instance::Instance;
 

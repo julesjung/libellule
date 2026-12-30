@@ -71,12 +71,28 @@ struct GradesView: View {
     func average(assignments: [Assignment]) -> Decimal {
         var sum: Decimal = 0
         var coefficients: Decimal = 0
+        
         for assignment in assignments {
-            let grade = parseGrade(grade: assignment.grade)
-            sum += Decimal(Double(assignment.coefficient)) * (grade ?? 0)
-            coefficients += Decimal(Double(grade == nil ? 0 : assignment.coefficient))
+            guard var grade = parseGrade(grade: assignment.grade) else {
+                continue
+            }
+            var coefficient = Decimal(Double(assignment.coefficient))
+            
+            let scale = try! Decimal(assignment.scale, format: .number.locale(Locale(identifier: "fr_FR")))
+            
+            if assignment.normalized {
+                grade *= coefficient * 20 / scale
+                coefficient *= 20
+            } else {
+                grade *= coefficient
+                coefficient *= scale
+            }
+            
+            sum += grade
+            coefficients += coefficient
         }
-        return sum / coefficients
+        
+        return sum / coefficients * 20
     }
     
     func parseGrade(grade: Grade) -> Decimal? {

@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 import LibelluleKit
 
-extension Assignment: Identifiable {}
+extension Assignment: @retroactive Identifiable {}
 
 @Model
 final class CachedPeriod {
