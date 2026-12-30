@@ -200,9 +200,7 @@ actor SyncService {
         }
         let period = CachedPeriod(period: period, grades: grades)
         modelContext.insert(period)
-        
-        debugPrint(period.assignments)
-        
+                
         try? modelContext.save()
     }
 }
