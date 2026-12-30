@@ -42,6 +42,9 @@ fn assignment(raw: protocol::Assignment) -> Result<model::Assignment, Conversion
         average: raw.average.0,
         min_grade: raw.min_grade.0,
         max_grade: raw.max_grade.0,
+        optional: raw.optional,
+        bonus: raw.bonus,
+        normalized: raw.normalized,
     })
 }
 

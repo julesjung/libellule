@@ -40,6 +40,15 @@ pub(crate) struct Assignment {
 
     #[serde(rename = "noteMax")]
     pub(crate) max_grade: Grade,
+
+    #[serde(rename = "estFacultatif")]
+    pub(crate) optional: bool,
+
+    #[serde(rename = "estBonus")]
+    pub(crate) bonus: bool,
+
+    #[serde(rename = "estRamenerSur20")]
+    pub(crate) normalized: bool,
 }
 
 #[derive(Debug, Deserialize)]

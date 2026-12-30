@@ -18,6 +18,9 @@ pub struct Assignment {
     pub average: String,
     pub min_grade: String,
     pub max_grade: String,
+    pub optional: bool,
+    pub bonus: bool,
+    pub normalized: bool,
 }
 
 #[uniffi::remote(Record)]
