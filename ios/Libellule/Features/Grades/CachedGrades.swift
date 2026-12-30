@@ -9,14 +9,18 @@ import Foundation
 import SwiftData
 import LibelluleKit
 
+extension Assignment: Identifiable {}
+
 @Model
 final class CachedPeriod {
     var name: String
+    var subjects: [GradeSubject]
     var assignments: [Assignment]
     var fetchedAt: Date
 
     init(period: String, grades: GradesData) {
         self.name = period
+        self.subjects = grades.subjects
         self.assignments = grades.assignments
         self.fetchedAt = .now
     }
