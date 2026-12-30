@@ -1,3 +1,4 @@
+use crate::convert::value::date;
 use crate::error::ConversionError;
 use crate::model;
 use crate::protocol;
@@ -37,7 +38,7 @@ fn assignment(raw: protocol::Assignment) -> Result<model::Assignment, Conversion
         grade: grade(raw.grade.0),
         scale: raw.scale.0,
         coefficient: raw.coefficient,
-        date: raw.date.0,
+        date: date(raw.date)?,
         subject: grade_subject(raw.subject.0),
         average: raw.average.0,
         min_grade: raw.min_grade.0,

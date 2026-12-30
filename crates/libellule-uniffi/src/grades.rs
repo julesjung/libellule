@@ -1,4 +1,5 @@
 use libellule::model::{Assignment, Grade, GradeSubject, GradesData, Period};
+use time::Date;
 
 #[uniffi::remote(Record)]
 pub struct GradesData {
@@ -13,7 +14,7 @@ pub struct Assignment {
     pub grade: Grade,
     pub scale: String,
     pub coefficient: f32,
-    pub date: String,
+    pub date: Date,
     pub subject: GradeSubject,
     pub average: String,
     pub min_grade: String,

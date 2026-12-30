@@ -14,7 +14,7 @@ extension GradeSubject: @retroactive Identifiable {}
 
 @Model
 final class CachedPeriod {
-    var name: String
+    @Attribute(.unique) var name: String
     var subjects: [GradeSubject]
     var assignments: [Assignment]
     var fetchedAt: Date

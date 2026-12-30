@@ -62,7 +62,28 @@ actor SyncService {
                 let defaultPeriod = client.defaultPeriod()
                 let boundaryDates = client.boundaryDates()
                 
-                return AppParameters(instanceUrl: url, defaultPeriod: defaultPeriod, startDate: boundaryDates.start, endDate: boundaryDates.end)
+                let parameters = AppParameters(instanceUrl: url, defaultPeriod: defaultPeriod, startDate: boundaryDates.start, endDate: boundaryDates.end)
+                
+                let periods = client.periods()
+                let invalidPeriods = try? modelContext.fetch(FetchDescriptor<CachedPeriod>(
+                    predicate: #Predicate { !periods.contains($0.name) })
+                )
+                
+                for period in invalidPeriods ?? [] {
+                    modelContext.delete(period)
+                }
+                
+                for period in periods {
+                    let count = try? modelContext.fetchCount(FetchDescriptor<CachedPeriod>(
+                        predicate: #Predicate { $0.name == period }
+                    ))
+                    
+                    if count == 0 {
+                        modelContext.insert(CachedPeriod(period: period, grades: GradesData(subjects: [], assignments: [])))
+                    }
+                }
+                
+                return parameters
             }
             
             return parameters
@@ -177,8 +198,10 @@ actor SyncService {
         ).first {
             modelContext.delete(existing)
         }
-                
-        modelContext.insert(CachedPeriod(period: period, grades: grades))
+        let period = CachedPeriod(period: period, grades: grades)
+        modelContext.insert(period)
+        
+        debugPrint(period.assignments)
         
         try? modelContext.save()
     }
