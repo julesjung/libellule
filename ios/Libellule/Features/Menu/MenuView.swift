@@ -71,6 +71,7 @@ struct MenuView: View {
                                     }
                                 }
                             }
+                            .listStyle(.plain)
                         } else {
                             ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a été renseigné pour cette date"))
                         }
@@ -113,6 +114,7 @@ struct MenuView: View {
                                     }
                                 }
                             }
+                            .listStyle(.plain)
                         } else {
                             ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a été renseigné pour cette date"))
                         }

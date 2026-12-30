@@ -10,6 +10,7 @@ import SwiftData
 import LibelluleKit
 
 extension Assignment: @retroactive Identifiable {}
+extension GradeSubject: @retroactive Identifiable {}
 
 @Model
 final class CachedPeriod {

@@ -4,6 +4,19 @@
     "/%@" : {
 
     },
+    "/20" : {
+
+    },
+    "%@/%@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@/%2$@"
+          }
+        }
+      }
+    },
     "Abs." : {
 
     },
@@ -71,6 +84,9 @@
     "Dessert" : {
 
     },
+    "Devoir facultatif" : {
+
+    },
     "Devoirs" : {
 
     },
@@ -114,6 +130,12 @@
         }
       }
     },
+    "Moyenne du groupe" : {
+
+    },
+    "Moyenne générale estimée" : {
+
+    },
     "Nom d'utilisateur" : {
       "localizations" : {
         "fr" : {
@@ -128,6 +150,18 @@
 
     },
     "Non Rendu" : {
+
+    },
+    "Note bonus" : {
+
+    },
+    "Note la plus basse" : {
+
+    },
+    "Note la plus haute" : {
+
+    },
+    "Note ramenée sur 20 dans le calcul de la moyenne" : {
 
     },
     "Notes" : {
@@ -171,6 +205,9 @@
           }
         }
       }
+    },
+    "Titre" : {
+
     },
     "Updated just now" : {
 
