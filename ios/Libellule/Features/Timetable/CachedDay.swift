@@ -32,6 +32,7 @@ final class CachedLesson {
     var rooms: [String]
     var groups: [String]
     var color: String
+    var status: String?
     var cancelled: Bool
     
     init(lesson: Lesson) {
@@ -43,6 +44,7 @@ final class CachedLesson {
         self.rooms = lesson.locations.map(\.name)
         self.groups = lesson.groups.map(\.name)
         self.color = lesson.color
+        self.status = lesson.status
         self.cancelled = lesson.cancelled
     }
 }

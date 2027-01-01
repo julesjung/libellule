@@ -14,7 +14,7 @@ struct LoginView: View {
     @State private var url: String = ""
     @State private var username: String = ""
     @State private var password: String = ""
-    @State private var error: AppError?
+    @State private var failure: AppFailure?
     @State private var loading = false
     
     @Binding var appParameters: AppParameters?
@@ -30,67 +30,76 @@ struct LoginView: View {
     var body: some View {
         NavigationStack {
             Form {
-                HStack {
-                    Image(systemName: "link")
-                    TextField("URL de l'instance PRONOTE", text: $url)
-                        .focused($focusedField, equals: .url)
-                        .textContentType(.URL)
-                        .submitLabel(.continue)
-                        .onSubmit {
-                            focusedField = .username
-                        }
-                }
-                
-                HStack {
-                    Image(systemName: "person.crop.circle")
-                    TextField("Nom d'utilisateur", text: $username)
-                        .focused($focusedField, equals: .username)
-                        .textContentType(.username)
-                        .submitLabel(.continue)
-                        .onSubmit {
-                            focusedField = .password
-                        }
-                }
-                
-                HStack {
-                    Image(systemName: "key")
-                    SecureField("Mot de passe", text: $password)
-                        .focused($focusedField, equals: .password)
-                        .textContentType(.password)
-                        .submitLabel(.done)
-                        .onSubmit {
-                            Task {
-                                await login()
+                Section {
+                    HStack {
+                        Image(systemName: "link")
+                        TextField("URL de l'instance PRONOTE", text: $url)
+                            .focused($focusedField, equals: .url)
+                            .textContentType(.URL)
+                            .submitLabel(.continue)
+                            .onSubmit {
+                                focusedField = .username
                             }
-                        }
+                    }
+                }
+                
+                Section {
+                    HStack {
+                        Image(systemName: "person.crop.circle")
+                        TextField("Nom d'utilisateur", text: $username)
+                            .focused($focusedField, equals: .username)
+                            .textContentType(.username)
+                            .submitLabel(.continue)
+                            .onSubmit {
+                                focusedField = .password
+                            }
+                    }
+                    
+                    HStack {
+                        Image(systemName: "key")
+                        SecureField("Mot de passe", text: $password)
+                            .focused($focusedField, equals: .password)
+                            .textContentType(.password)
+                            .submitLabel(.done)
+                            .onSubmit {
+                                Task {
+                                    await login()
+                                }
+                            }
+                    }
+                }
+                
+                if let failure {
+                    Section {
+                        Label(failure.message, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.red)
+                        ShareLink("Signaler le problème", item: failure.fullReport)
+                    }
                 }
             
-                Button {
-                    Task {
-                        await login()
-                    }
-                } label: {
-                    HStack {
-                        if loading {
-                            ProgressView()
+                Section {
+                    Button {
+                        Task {
+                            await login()
                         }
-                        Text("Connexion")
+                    } label: {
+                        HStack {
+                            if loading {
+                                ProgressView()
+                            }
+                            Text("Connexion")
+                        }
                     }
+                    .disabled(loading || url.isEmpty || username.isEmpty || password.isEmpty)
                 }
-                .disabled(loading || url.isEmpty || username.isEmpty || password.isEmpty)
             }
             .autocorrectionDisabled(true)
             .textInputAutocapitalization(.never)
-            .alert(error: $error) {
-                Button(role: .confirm) {
-                    error = nil
-                }
-            }
             .navigationTitle("Connexion")
         }
     }
     
-    func login() async {
+    private func login() async {
         do {
             loading = true
             appParameters = try await syncService.login(url: url, username: username, password: password)
@@ -100,7 +109,7 @@ struct LoginView: View {
             try? KeychainService.shared.save(value: username, forKey: "username")
             try? KeychainService.shared.save(value: password, forKey: "password")
         } catch {
-            self.error = error
+            failure = AppFailure(error)
         }
     }
 }

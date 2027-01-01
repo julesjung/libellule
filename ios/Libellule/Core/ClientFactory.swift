@@ -10,11 +10,10 @@ import LibelluleKit
 
 struct ClientFactory {
     static func make() async throws -> Client {
-        guard let data = UserDefaults.standard.data(forKey: "app"),
-              let parameters = try? JSONDecoder().decode(AppParameters.self, from: data),
+        guard let parameters = AppParameters.load(),
               let username = try? KeychainService.shared.load(forKey: "username"),
               let password = try? KeychainService.shared.load(forKey: "password") else {
-            throw AppError.notLoggedIn
+            throw AppFailure.notLoggedIn
         }
 
         let instance = try await Instance(url: parameters.instanceUrl)

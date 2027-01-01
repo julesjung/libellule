@@ -13,8 +13,10 @@ struct GradesView: View {
     @Environment(\.syncService) private var sync
     @State private var selectedPeriod: String
     @Query private var periods: [CachedPeriod]
+    private let periodNames: [String]
     
-    init(defaultPeriod: String) {
+    init(periodNames: [String], defaultPeriod: String) {
+        self.periodNames = periodNames
         selectedPeriod = defaultPeriod
     }
     
@@ -26,19 +28,23 @@ struct GradesView: View {
                         await sync.refreshGrades(selectedPeriod)
                     }
                 } else {
-                    ContentUnavailableView("Pas de notes", systemImage: "graph.2d", description: Text("Les notes de cette période apparaîtront ici"))
+                    ContentUnavailableView(
+                        "Pas de notes",
+                        systemImage: "graph.2d",
+                        description: Text("Les notes de cette période apparaîtront ici")
+                    )
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Picker("Période", selection: $selectedPeriod) {
-                        ForEach(periods, id: \.name) { period in
-                            Text(period.name).tag(period)
+                        ForEach(periodNames, id: \.self) { name in
+                            Text(name).tag(name)
                         }
                     }
                 }
             }
-            .task {
+            .task(id: selectedPeriod) {
                 await sync.refreshGradesIfStale(selectedPeriod)
             }
         }

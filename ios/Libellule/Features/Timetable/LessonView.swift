@@ -18,46 +18,51 @@ struct LessonView: View {
         let teachers = lesson.teachers.joined(separator: ", ")
         let rooms = lesson.rooms.joined(separator: ", ")
 
-//        NavigationLink {
-//            LessonDetails(lesson: lesson)
-//        } label: {
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 10)
-                    .foregroundStyle(Color(hex: lesson.color))
-                    .frame(width: 10)
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 10)
+                .foregroundStyle(Color(hex: lesson.color))
+                .frame(width: 10)
 
-                VStack(alignment: .leading) {
-                    Text(start.formatted(date: .omitted, time: .shortened))
-                        .font(.caption)
-                        .monospaced()
-                        .bold()
+            VStack(alignment: .leading) {
+                Text(start.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .monospaced()
+                    .bold()
 
-                    Spacer()
+                Spacer()
 
-                    Text(end.formatted(date: .omitted, time: .shortened))
-                        .font(.caption)
-                        .monospaced()
-                        .bold()
+                Text(end.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .monospaced()
+                    .bold()
+            }
+            .frame(minWidth: 50)
+
+            VStack(alignment: .leading) {
+                Text(lesson.subjectName.localizedCapitalized)
+                    .font(.headline)
+                    .strikethrough(lesson.cancelled)
+                    .foregroundStyle(lesson.cancelled ? .secondary : .primary)
+                
+                if let status = lesson.status ?? (lesson.cancelled ? "Cours annulé" : nil), !status.isEmpty {
+                    Text(status)
+                        .font(.subheadline.bold())
                 }
-                .frame(minWidth: 50)
 
                 VStack(alignment: .leading) {
-                    Text(lesson.subjectName.localizedCapitalized)
-                        .font(.headline)
-                        .strikethrough(lesson.cancelled)
-                        .foregroundStyle(lesson.cancelled ? .red : .primary)
-
                     if !teachers.isEmpty {
                         Text(teachers)
                             .font(.subheadline)
                     }
                     if !rooms.isEmpty {
-                        Text(rooms)
-                            .font(.subheadline)
+                        HStack {
+                            Text(rooms)
+                                .font(.subheadline)
+                        }
                     }
                 }
-                Spacer()
             }
-//        }
+            Spacer()
+        }
     }
 }

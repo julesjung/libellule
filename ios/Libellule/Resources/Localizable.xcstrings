@@ -47,6 +47,9 @@
     "Choisir une semaine" : {
 
     },
+    "Compte" : {
+
+    },
     "Connexion" : {
       "localizations" : {
         "fr" : {
@@ -80,7 +83,7 @@
     "Dispensé" : {
 
     },
-    "EDT" : {
+    "Emploi du temps" : {
 
     },
     "Entrée" : {
@@ -170,7 +173,13 @@
     "Repas" : {
 
     },
+    "Se déconnecter" : {
+
+    },
     "Semaine %@" : {
+
+    },
+    "Signaler le problème" : {
 
     },
     "Soir" : {
@@ -186,6 +195,9 @@
           }
         }
       }
+    },
+    "Tes identifiants et les données enregistrées sur cet appareil seront effacés." : {
+
     },
     "Updated just now" : {
 

@@ -85,12 +85,16 @@ struct TimetableView: View {
                 }
             }
             .toolbar {
-                NavigationLink {
-                    MenuView(date: dateBinding.wrappedValue)
-                } label: {
-                    Image(systemName: "menucard")
+                ToolbarItem(placement: .topBarLeading) {
+                    AccountButton()
                 }
-
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        MenuView(date: dateBinding.wrappedValue)
+                    } label: {
+                        Image(systemName: "menucard")
+                    }
+                }
             }
             .sheet(isPresented: $showingDatePicker) {
                 NavigationStack {
@@ -107,7 +111,7 @@ struct TimetableView: View {
                         }
                         .padding()
                 }
-                    .presentationDetents([.medium])
+                .presentationDetents([.medium])
             }
         }
     }

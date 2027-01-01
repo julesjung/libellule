@@ -6,38 +6,37 @@
 //
 
 import SwiftUI
-import LibelluleKit
-
-private struct AppParametersKey: EnvironmentKey {
-    static var defaultValue: AppParameters?
-}
 
 extension EnvironmentValues {
-    var appParameters: AppParameters? {
-        get { self[AppParametersKey.self] }
-        set { self[AppParametersKey.self] = newValue }
-    }
+    @Entry var showLogin: @MainActor () -> Void = {}
+    @Entry var signOut: @MainActor () -> Void = {}
 }
 
 nonisolated struct AppParameters: Codable {
     var instanceUrl: String
+    var periods: [String]
     var defaultPeriod: String
     var startDate: String
     var endDate: String
-}
-
-enum AppError: Error {
-    case notLoggedIn
-    case invalidCredentials
-}
-
-extension AppError: LocalizedError {
-    var errorDescription: String? {
-        switch self {
-        case .notLoggedIn:
-            return "Please log in"
-        case .invalidCredentials:
-            return "Invalid credentials"
-        }
+    
+    private static let key = "app"
+    
+    var dates: ClosedRange<Date>? {
+        guard let start = FFIDate.date.date(from: startDate),
+              let end = FFIDate.date.date(from: endDate) else { return nil }
+        return start...end
+    }
+    
+    static func load() -> AppParameters? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(AppParameters.self, from: data)
+    }
+    
+    func save() throws {
+        UserDefaults.standard.set(try JSONEncoder().encode(self), forKey: Self.key)
+    }
+    
+    static func delete() {
+        UserDefaults.standard.removeObject(forKey: key)
     }
 }

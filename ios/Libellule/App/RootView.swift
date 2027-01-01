@@ -8,46 +8,53 @@
 import SwiftUI
 
 struct RootView: View {
-    @State var appParameters: AppParameters?
-    @State var currentTab: AppTab = .home
-    
-    init(appParameters: AppParameters?) {
-        self._appParameters = State(initialValue: appParameters)
-    }
+    @Environment(\.syncService) private var sync
+    @State private var appParameters = AppParameters.load()
+    @State private var currentTab = AppTab.timetable
+    @State private var showingLogin = false
+    @State private var logoutFailed = false
+    @State private var session = 0
     
     var body: some View {
-        if let appParameters {
-            tabs(appParameters: appParameters)
+        if let appParameters, let dates = appParameters.dates {
+            tabs(appParameters: appParameters, dates: dates)
+                .id(session)
+                .environment(\.showLogin) { showingLogin = true }
+                .environment(\.signOut) { signOut() }
         } else {
             LoginView(appParameters: $appParameters)
         }
     }
     
     @ViewBuilder
-    func tabs(appParameters: AppParameters) -> some View {
-        let datesRange: ClosedRange<Date> = {
-            let startDate = FFIDate.date.date(from: appParameters.startDate)!
-            let endDate = FFIDate.date.date(from: appParameters.endDate)!
-            
-            return startDate...endDate
-        }()
-        
+    func tabs(appParameters: AppParameters, dates: ClosedRange<Date>) -> some View {
         TabView(selection: $currentTab) {
-            Tab("EDT", systemImage: "calendar.day.timeline.left", value: AppTab.timetable) {
-                TimetableView(datesRange: datesRange)
+            Tab("Emploi du temps", systemImage: "calendar.day.timeline.left", value: AppTab.timetable) {
+                TimetableView(datesRange: dates)
             }
             
-            Tab("Notes", systemImage: "graph.2d", value: .grades) {
-                GradesView(defaultPeriod: appParameters.defaultPeriod)
+            Tab("Notes", systemImage: "graph.2d", value: AppTab.grades) {
+                GradesView(periodNames: appParameters.periods, defaultPeriod: appParameters.defaultPeriod)
             }
             
-            Tab("Devoirs", systemImage: "checkmark.square", value: .homework) {
-                HomeworkView(datesRange: datesRange)
+            Tab("Devoirs", systemImage: "checkmark.square", value: AppTab.homework) {
+                HomeworkView(datesRange: dates)
+            }
+        }
+    }
+    
+    private func signOut() {
+        Task {
+            do {
+                try await sync.logout()
+                appParameters = nil
+            } catch {
+                logoutFailed = true
             }
         }
     }
 }
 
 enum AppTab {
-    case home, timetable, homework, grades
+    case timetable, homework, grades
 }
