@@ -79,6 +79,7 @@ fn lesson(
         locations,
         groups,
         color: raw.color,
+        status: raw.status,
         cancelled: raw.cancelled,
     })
 }

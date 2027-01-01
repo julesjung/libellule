@@ -31,6 +31,9 @@ pub(crate) struct Lesson {
     #[serde(rename = "duree")]
     pub(crate) length: u32,
 
+    #[serde(rename = "Statut")]
+    pub(crate) status: Option<String>,
+
     #[serde(rename = "estAnnule", default)]
     pub(crate) cancelled: bool,
 

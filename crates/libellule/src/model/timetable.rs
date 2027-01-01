@@ -17,6 +17,7 @@ pub struct Lesson {
     pub groups: Vec<Group>,
     pub locations: Vec<Location>,
     pub color: String,
+    pub status: Option<String>,
     pub cancelled: bool,
 }
 
