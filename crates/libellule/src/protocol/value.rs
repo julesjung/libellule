@@ -46,10 +46,10 @@ impl TryFrom<ValueWrapper<String>> for Date {
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(into = "ValueWrapper<String>", try_from = "ValueWrapper<String>")]
-pub(crate) struct Grade(pub(crate) String);
+pub(crate) struct GradeScore(pub(crate) String);
 
-impl From<Grade> for ValueWrapper<String> {
-    fn from(value: Grade) -> Self {
+impl From<GradeScore> for ValueWrapper<String> {
+    fn from(value: GradeScore) -> Self {
         ValueWrapper {
             kind: 10,
             value: value.0,
@@ -57,12 +57,12 @@ impl From<Grade> for ValueWrapper<String> {
     }
 }
 
-impl TryFrom<ValueWrapper<String>> for Grade {
+impl TryFrom<ValueWrapper<String>> for GradeScore {
     type Error = ProtocolError;
 
     fn try_from(value: ValueWrapper<String>) -> Result<Self, Self::Error> {
         if value.kind == 10 {
-            return Ok(Grade(value.value));
+            return Ok(GradeScore(value.value));
         }
 
         Err(ProtocolError::UnexpectedValueKind {
@@ -135,4 +135,13 @@ impl<T> TryFrom<ValueWrapper<T>> for Object<T> {
             expected: 24,
         })
     }
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub(crate) struct Reference {
+    #[serde(rename = "N")]
+    pub(crate) id: String,
+
+    #[serde(rename = "L")]
+    pub(crate) label: String,
 }

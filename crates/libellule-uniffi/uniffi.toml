@@ -1,2 +1,6 @@
 [bindings.swift]
 generate_codable_conformance = true
+
+[bindings.swift.custom_types.Decimal]
+lift = 'Decimal(string: {}, locale: Locale(identifier: "en_US_POSIX"))!'
+lower = '{}.description'

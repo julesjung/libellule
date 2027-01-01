@@ -12,6 +12,7 @@ name = "libellule"
 
 [dependencies]
 libellule = { workspace = true, features = ["native-tls"] }
+rust_decimal = "1.43.0"
 thiserror = { workspace = true }
 time = { workspace = true, features = ["formatting", "macros", "parsing"] }
 uniffi = { workspace = true, features = ["tokio"] }

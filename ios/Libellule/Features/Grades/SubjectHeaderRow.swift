@@ -10,7 +10,6 @@ import LibelluleKit
 
 struct SubjectHeaderRow: View {
     let subject: GradeSubject
-    let average: Decimal
     let isCollapsed: Bool
     let onTap: () -> Void
     
@@ -21,7 +20,9 @@ struct SubjectHeaderRow: View {
             HStack {
                 Text(subject.name)
                 Spacer()
-                Text(average, format: .number.precision(.fractionLength(0...2)))
+                if case .graded(let average) = subject.average {
+                    Text(average, format: .number.precision(.fractionLength(0...2)))
+                }
                 Image(systemName: "chevron.right")
                     .rotationEffect(.degrees(isCollapsed ? 0 : 90))
                     .foregroundStyle(.accent)
