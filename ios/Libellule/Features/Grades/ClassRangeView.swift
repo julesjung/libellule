@@ -8,70 +8,113 @@
 import SwiftUI
 import LibelluleKit
 
-struct ClassRangeView: View {
-    let assignment: Assignment
-    let tint = Color.accent
+struct ClassRangeMetrics {
+    let maximum: Double
+    let score: Double?
+    let groupAverage: Double?
+    let groupHighest: Double?
+    let groupLowest: Double?
     
-    var scale: Double {
-        try! Double(assignment.scale, format: .number.locale(Locale(identifier: "fr_FR")))
-    }
-    var maxGrade: Double {
-        try! Double(assignment.maxGrade, format: .number.locale(Locale(identifier: "fr_FR")))
-    }
-    var minGrade: Double {
-        try! Double(assignment.minGrade, format: .number.locale(Locale(identifier: "fr_FR")))
-    }
-    var average: Double {
-        try! Double(assignment.average, format: .number.locale(Locale(identifier: "fr_FR")))
-    }
-    var grade: Double? {
-        if case .graded(let grade) = assignment.grade {
-            return try? Double(grade, format: .number.locale(Locale(identifier: "fr_FR")))
+    init(grade: Grade) {
+        self.maximum = (grade.maximum as NSDecimalNumber).doubleValue
+        if case .graded(let score) = grade.score {
+            self.score = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.score = nil
         }
-        return nil
+        if case .graded(let score) = grade.groupAverage {
+            self.groupAverage = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupAverage = nil
+        }
+        if case .graded(let score) = grade.groupHighest {
+            self.groupHighest = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupHighest = nil
+        }
+        if case .graded(let score) = grade.groupLowest {
+            self.groupLowest = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupLowest = nil
+        }
     }
+    
+    init(subject: GradeSubject) {
+        self.maximum = 20
+        if case .graded(let score) = subject.average {
+            self.score = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.score = nil
+        }
+        if case .graded(let score) = subject.groupAverage {
+            self.groupAverage = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupAverage = nil
+        }
+        if case .graded(let score) = subject.highestAverage {
+            self.groupHighest = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupHighest = nil
+        }
+        if case .graded(let score) = subject.lowestAverage {
+            self.groupLowest = (score as NSDecimalNumber).doubleValue
+        } else {
+            self.groupLowest = nil
+        }
+    }
+}
+
+struct ClassRangeView: View {
+    let metrics: ClassRangeMetrics
+    let tint: Color
     
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { geometry in
                 let x = { (value: Double) -> CGFloat in
-                    geometry.size.width * min(max(value / scale, 0), 1)
+                    geometry.size.width * min(max(value / metrics.maximum, 0), 1)
                 }
                 
                 ZStack(alignment: .leading) {
                     Capsule()
                         .fill(Color(.separator))
                         .frame(height: 6)
-                    Capsule()
-                        .fill(tint.opacity(0.4))
-                        .frame(width: x(maxGrade) - x(minGrade), height: 6)
-                        .offset(x: x(minGrade))
-                    Capsule()
-                        .fill(Color.primary)
-                        .frame(width: 3, height: 18)
-                        .offset(x: x(average) - 1.5)
-                    if let grade {
+                    if let groupLowest = metrics.groupLowest, let groupHighest = metrics.groupHighest {
+                        Capsule()
+                            .fill(tint.opacity(0.4))
+                            .frame(width: x(groupHighest) - x(groupLowest), height: 6)
+                            .offset(x: x(groupLowest))
+                    }
+                    if let groupAverage = metrics.groupAverage {
+                        Capsule()
+                            .fill(Color.primary)
+                            .frame(width: 3, height: 18)
+                            .offset(x: x(groupAverage) - 1.5)
+                    }
+                    if let score = metrics.score {
                         Circle()
                             .fill(tint)
                             .overlay(Circle().strokeBorder(Color(.secondarySystemGroupedBackground), lineWidth: 2))
                             .frame(width: 16, height: 16)
-                            .offset(x: x(grade) - 8)
+                            .offset(x: x(score) - 8)
                     }
                 }
                 .frame(maxHeight: .infinity)
             }
             .frame(height: 20)
             
-            HStack {
-                Text("Min. \(assignment.minGrade)")
-                Spacer()
-                Text("Moy. \(assignment.average)")
-                Spacer()
-                Text("Max. \(assignment.maxGrade)")
+            if let groupLowest = metrics.groupLowest, let groupHighest = metrics.groupHighest, let groupAverage = metrics.groupAverage {
+                HStack {
+                    Text("Min. \(groupLowest.formatted(.number.precision(.fractionLength(0...2))))")
+                    Spacer()
+                    Text("Moy. \(groupAverage.formatted(.number.precision(.fractionLength(0...2))))")
+                    Spacer()
+                    Text("Max. \(groupHighest.formatted(.number.precision(.fractionLength(0...2))))")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
             }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
         }
     }
 }

@@ -7,11 +7,11 @@ use time::{Date, PlainDateTime, Time};
 use tokio::sync::Mutex;
 use url::Url;
 
-use crate::convert::{grades_data, homework, parameters, timetable};
+use crate::convert::{grade_period, homework, parameters, timetable};
 use crate::crypto::{aes_decrypt, aes_encrypt};
 use crate::error::{AuthenticationError, ConversionError, Error};
 use crate::instance::Instance;
-use crate::model::{BoundaryDates, GradesData, Homework, Menu, Parameters, Tab, Timetable};
+use crate::model::{BoundaryDates, GradePeriod, Homework, Menu, Parameters, Tab, Timetable};
 use crate::protocol::{self, AuthenticationData, Function, IndentificationData, UserParameters};
 use crate::session::{FunctionContext, Session};
 use crate::time::{format_date, format_datetime};
@@ -162,7 +162,7 @@ impl Client {
     }
 
     /// Fetches the Grades for a specific `period` name.
-    pub async fn grades(&self, period_name: &str) -> Result<GradesData, Error> {
+    pub async fn grades(&self, period_name: &str) -> Result<GradePeriod, Error> {
         let period = self
             .parameters
             .tabs
@@ -178,10 +178,10 @@ impl Client {
             "Periode": period
         });
 
-        let raw: protocol::GradesData =
+        let raw: protocol::GradePeriod =
             self.call(Function::Grades, Some(Tab::Grades), data).await?;
 
-        let model = grades_data(raw)?;
+        let model = grade_period(raw)?;
 
         Ok(model)
     }

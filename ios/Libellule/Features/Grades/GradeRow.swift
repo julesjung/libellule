@@ -9,7 +9,9 @@ import SwiftUI
 import LibelluleKit
 
 struct GradeRow: View {
-    let assignment: Assignment
+    let grade: Grade
+    let impact: Decimal?
+    let tint: Color
     let isExpanded: Bool
     let onTap: () -> Void
     
@@ -18,30 +20,36 @@ struct GradeRow: View {
             Button(action: onTap) { summary }.buttonStyle(.plain)
             
             if isExpanded {
-                ClassRangeView(assignment: assignment)
+                ClassRangeView(metrics: ClassRangeMetrics(grade: grade), tint: tint)
             }
         }
     }
     
     private var summary: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(assignment.label.isEmpty ? FFIDate.date.date(from: assignment.date)!.formatted(.dateTime.weekday(.wide).day().month(.wide)) : assignment.label)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(grade.title.isEmpty ? FFIDate.date.date(from: grade.date)!.formatted(.dateTime.weekday(.wide).day().month(.wide)) : grade.title)
+                if let impact, impact.magnitude >= 0.01 {
+                    Text(impact.formatted(.number.precision(.fractionLength(0...2)).sign(strategy: .always(includingZero: false))))
+                        .font(.footnote.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(impact > 0 ? .green : .red)
+                }
             }
             Spacer()
-            CoefficientBadge(coefficient: Decimal(string: String(assignment.coefficient))!)
+            CoefficientBadge(coefficient: grade.coefficient, tint: tint)
             VStack(alignment: .trailing, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    switch assignment.grade {
-                    case .graded(let grade):
-                        Text(grade)
+                    switch grade.score {
+                    case .graded(let score):
+                        Text(score, format: .number.precision(.fractionLength(0...2)))
                             .font(.title3.weight(.semibold))
-                        Text("/\(assignment.scale)")
+                        Text("/\(grade.maximum.formatted(.number.precision(.fractionLength(0...2))))")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     case .absent:
                         Text("Abs.")
-                    case .exempted:
+                    case .exempt:
                         Text("Dispensé")
                     case .notGraded:
                         Text("Non Noté")

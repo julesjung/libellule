@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CoefficientBadge: View {
     let coefficient: Decimal
-    let tint = Color(.accent)
+    let tint: Color
     
     private var fill: Decimal {
         min(0.5, 0.10 + 0.16 * max(0, coefficient - 0.5))
@@ -26,15 +26,4 @@ struct CoefficientBadge: View {
         .frame(minWidth: 36, minHeight: 24)
         .background(tint.opacity((fill as NSDecimalNumber).doubleValue), in: Capsule())
     }
-}
-
-#Preview {
-    CoefficientBadge(coefficient: 0.25)
-    CoefficientBadge(coefficient: 0.5)
-    CoefficientBadge(coefficient: 0.75)
-    CoefficientBadge(coefficient: 1)
-    CoefficientBadge(coefficient: 1.5)
-    CoefficientBadge(coefficient: 2)
-    CoefficientBadge(coefficient: 2.5)
-    CoefficientBadge(coefficient: 3)
 }

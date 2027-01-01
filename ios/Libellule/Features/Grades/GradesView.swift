@@ -21,8 +21,8 @@ struct GradesView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let grades = self.periods.first(where: { $0.name == selectedPeriod }) {
-                    GradesList(assignments: grades.assignments) {
+                if let period = self.periods.first(where: { $0.name == selectedPeriod }) {
+                    GradesList(period: period) {
                         await sync.refreshGrades(selectedPeriod)
                     }
                 } else {

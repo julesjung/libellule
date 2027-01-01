@@ -1,7 +1,7 @@
 use time::Date;
 
 use libellule::error::Error;
-use libellule::model::{BoundaryDates, GradesData, Homework, Menu, Timetable};
+use libellule::model::{BoundaryDates, GradePeriod, Homework, Menu, Timetable};
 
 use crate::instance::Instance;
 
@@ -30,7 +30,7 @@ impl Client {
         self.inner.default_period()
     }
 
-    pub async fn grades(&self, period_name: &str) -> Result<GradesData, Error> {
+    pub async fn grades(&self, period_name: &str) -> Result<GradePeriod, Error> {
         let grades = self.inner.grades(period_name).await?;
 
         Ok(grades)

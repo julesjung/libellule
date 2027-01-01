@@ -80,12 +80,14 @@ actor SyncService {
                     
                     if count == 0 {
                         modelContext.insert(CachedPeriod(
-                            period: period,
-                            grades: GradesData(subjects: [], assignments: []),
-                            fetchedAt: .distantPast)
-                        )
+                            periodName: period,
+                            period: GradePeriod(subjects: []),
+                            fetchedAt: .distantPast
+                        ))
                     }
                 }
+                
+                try? modelContext.save()
                 
                 return parameters
             }
@@ -192,19 +194,19 @@ actor SyncService {
         await refreshGrades(period)
     }
     
-    func refreshGrades(_ period: String) async {
-        guard let grades = try? await withClient({ client in
-            return try! await client.grades(periodName: period)
+    func refreshGrades(_ periodName: String) async {
+        guard let period = try? await withClient({ client in
+            return try! await client.grades(periodName: periodName)
         }) else { return }
         
         if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == period })
+            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == periodName })
         ).first {
             modelContext.delete(existing)
         }
-        let period = CachedPeriod(period: period, grades: grades)
-        modelContext.insert(period)
-                
+
+        modelContext.insert(CachedPeriod(periodName: periodName, period: period))
+
         try? modelContext.save()
     }
 }
