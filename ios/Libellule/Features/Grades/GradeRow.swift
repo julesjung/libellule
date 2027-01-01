@@ -16,12 +16,14 @@ struct GradeRow: View {
     let onTap: () -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button(action: onTap) { summary }.buttonStyle(.plain)
-            
-            if isExpanded {
-                ClassRangeView(metrics: ClassRangeMetrics(grade: grade), tint: tint)
-            }
+        Button(action: onTap) { summary }
+            .buttonStyle(.plain)
+            .listRowSeparator(isExpanded ? .hidden : .automatic, edges: .bottom)
+        
+        if isExpanded {
+            ClassRangeView(metrics: ClassRangeMetrics(grade: grade), tint: tint)
+                .listRowInsets(.top, 0)
+                .listRowSeparator(.hidden, edges: .top)
         }
     }
     

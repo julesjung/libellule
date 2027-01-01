@@ -30,7 +30,9 @@ struct GradesList: View {
                             let isExpanded = expandedGrade == grade.id
                             
                             GradeRow(grade: grade, impact: impact, tint: tint, isExpanded: isExpanded) {
-                                toggleExpansion(of: grade)
+                                withAnimation {
+                                    toggleExpansion(of: grade)
+                                }
                             }
                         }
                     } else {
