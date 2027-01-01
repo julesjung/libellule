@@ -8,13 +8,16 @@
 import SwiftUI
 
 struct HomeworkView: View {
-    private let datesRange: ClosedRange<Date>
-    private let dates: [Date]
+    @Environment(\.syncService) private var sync
+    
+    @State private var visibleDate = ScrollPosition(idType: Date.self)
+    @State private var isScrolling = false
     
     @State private var showingDatePicker = false
     @State private var temporarySelection: Date
     
-    @State private var visibleDate = ScrollPosition(idType: Date.self)
+    private let datesRange: ClosedRange<Date>
+    private let dates: [Date]
     
     private var dateBinding: Binding<Date> {
         Binding<Date>(
@@ -67,15 +70,24 @@ struct HomeworkView: View {
                 LazyHStack(spacing: 0) {
                     ForEach(dates, id: \.self) { date in
                         HomeworkWeek(date: date)
+                            .padding(.horizontal)
                             .containerRelativeFrame(.horizontal)
                             .id(date)
                     }
                 }
                 .scrollTargetLayout()
             }
+            .background(Color(.systemGroupedBackground))
             .scrollTargetBehavior(.paging)
             .scrollPosition($visibleDate)
             .scrollIndicators(.hidden)
+            .onScrollPhaseChange({ _, phase in
+                isScrolling = phase != .idle
+            })
+            .task(id: isScrolling ? nil : dateBinding.wrappedValue) {
+                guard !isScrolling else { return }
+                await sync.refreshHomeworkIfStale(dateBinding.wrappedValue)
+            }
             .navigationTitle("Semaine \(dateBinding.wrappedValue.formatted(.dateTime.week(.defaultDigits)))")
             .navigationSubtitle(formatWeek(monday: dateBinding.wrappedValue))
             .navigationBarTitleDisplayMode(.inline)

@@ -9,13 +9,16 @@ import SwiftUI
 import LibelluleKit
 
 struct TimetableView: View {
-    private let datesRange: ClosedRange<Date>
-    private let dates: [String]
-
-    @State private var showingDatePicker = false
-    @State private var temporarySelection: Date
+    @Environment(\.syncService) private var sync
     
     @State private var visibleDate: ScrollPosition
+    @State private var isScrolling = false
+    
+    @State private var showingDatePicker = false
+    @State private var temporarySelection: Date
+
+    private let datesRange: ClosedRange<Date>
+    private let dates: [String]
     
     private var dateBinding: Binding<Date> {
         Binding<Date>(
@@ -56,6 +59,7 @@ struct TimetableView: View {
                 LazyHStack(spacing: 0) {
                     ForEach(dates, id: \.self) { date in
                         DayView(date: date)
+                            .padding(.horizontal)
                             .containerRelativeFrame(.horizontal)
                     }
                 }
@@ -67,6 +71,13 @@ struct TimetableView: View {
             .navigationTitle(dateBinding.wrappedValue.formatted(.dateTime.weekday(.wide)).localizedCapitalized)
             .navigationSubtitle(dateBinding.wrappedValue.formatted(date: .long, time: .omitted))
             .navigationBarTitleDisplayMode(.inline)
+            .onScrollPhaseChange({ _, phase in
+                isScrolling = phase != .idle
+            })
+            .task(id: isScrolling ? nil : dateBinding.wrappedValue) {
+                guard !isScrolling else { return }
+                await sync.refreshDayIfStale(FFIDate.date.string(from: dateBinding.wrappedValue))
+            }
             .toolbarTitleMenu {
                 Button("Choisir une date", systemImage: "calendar") {
                     temporarySelection = dateBinding.wrappedValue

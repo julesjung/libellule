@@ -19,7 +19,8 @@ struct LessonList: View {
                     LessonView(lesson: lesson)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
         }
     }
 }

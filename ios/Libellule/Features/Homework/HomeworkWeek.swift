@@ -26,9 +26,6 @@ struct HomeworkWeek: View {
                 ContentUnavailableView("Aucun devoir", systemImage: "beach.umbrella")
             }
         }
-        .task(id: date) {
-            await sync.refreshHomeworkIfStale(date)
-        }
         .refreshable {
             await sync.refreshHomework(date)
         }

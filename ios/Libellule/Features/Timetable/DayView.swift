@@ -26,9 +26,6 @@ struct DayView: View {
                 ContentUnavailableView("Aucun cours", systemImage: "beach.umbrella")
             }
         }
-        .task(id: date) {
-            await sync.refreshDayIfStale(date)
-        }
         .refreshable {
             await sync.refreshDay(date)
         }

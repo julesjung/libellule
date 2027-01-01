@@ -22,5 +22,6 @@ struct HomeworkList: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
     }
 }
