@@ -31,7 +31,7 @@ struct GradesList: View {
                             
                             GradeRow(grade: grade, impact: impact, tint: tint, isExpanded: isExpanded) {
                                 withAnimation {
-                                    toggleExpansion(of: grade)
+                                    expandedGrade = expandedGrade == grade.id ? nil : grade.id
                                 }
                             }
                         }
@@ -67,13 +67,5 @@ struct GradesList: View {
             .accessibilityElement(children: .combine)
         }
         .padding()
-    }
-    
-    private func toggleExpansion(of grade: Grade) {
-        if expandedGrade == grade.id {
-            expandedGrade = nil
-        } else {
-            expandedGrade = grade.id
-        }
     }
 }

@@ -17,7 +17,7 @@ struct HomeworkList: View {
     var body: some View {
         List(groupedItems.sorted { $0.key < $1.key }, id: \.key) { (date, items) in
             Section(date.formatted(.dateTime.weekday(.wide).day(.defaultDigits).month(.wide))) {
-                ForEach(items, id: \.id) { item in
+                ForEach(items.sorted { $0.id < $1.id }, id: \.id) { item in
                     HomeworkItem(item: item)
                 }
             }
