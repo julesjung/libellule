@@ -27,6 +27,9 @@ pub(crate) enum Function {
 
     #[serde(rename = "PageCahierDeTexte")]
     Homework,
+
+    #[serde(rename = "SaisieTAFFaitEleve")]
+    StudentHomeworkEntry,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

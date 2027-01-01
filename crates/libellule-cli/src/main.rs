@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::fmt::Display;
 
-use inquire::{CustomType, DateSelect, Password, Select, Text};
+use inquire::{Confirm, CustomType, DateSelect, Password, Select, Text};
 use libellule::{Client, Instance};
 use time::{Date, format_description::well_known::Iso8601};
 use url::Url;
@@ -28,6 +28,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             Command::Grades,
             Command::Menu,
             Command::Homework,
+            Command::StudentHomeworkEntry,
             Command::Quit,
         ];
         let command: Command = Select::new("Command:", commands).prompt()?;
@@ -37,6 +38,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             Command::Grades => grades(&client).await?,
             Command::Menu => menu(&client).await?,
             Command::Homework => homework(&client).await?,
+            Command::StudentHomeworkEntry => student_homework_entry(&client).await?,
             Command::Quit => break,
         }
     }
@@ -90,11 +92,21 @@ async fn homework(client: &Client) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+async fn student_homework_entry(client: &Client) -> Result<(), Box<dyn std::error::Error>> {
+    let homework_id = Text::new("Homework ID:").prompt()?;
+    let done = Confirm::new("Done:").prompt()?;
+
+    client.mark_homework(homework_id, done).await?;
+
+    Ok(())
+}
+
 enum Command {
     Timetable,
     Grades,
     Menu,
     Homework,
+    StudentHomeworkEntry,
     Quit,
 }
 
@@ -105,6 +117,7 @@ impl Display for Command {
             Command::Grades => write!(f, "Grades"),
             Command::Menu => write!(f, "Menu"),
             Command::Homework => write!(f, "Homework"),
+            Command::StudentHomeworkEntry => write!(f, "Student homework entry"),
             Command::Quit => write!(f, "Quit"),
         }
     }

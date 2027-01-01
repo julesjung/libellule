@@ -44,7 +44,8 @@ pub enum ProtocolError {
     /// An error was sent by the PRONOTE server.
     #[error("pronote server error `{code}`")]
     Server {
-        /// The error code.
+        /// The error code returned by the PRONOTE server.
+        /// - 8: invalid request parameters (invalid id)
         code: i32,
 
         /// The title given by PRONOTE.

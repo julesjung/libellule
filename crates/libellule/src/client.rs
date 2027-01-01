@@ -186,6 +186,25 @@ impl Client {
         Ok(model)
     }
 
+    /// Marks a homework as done or undone.
+    pub async fn mark_homework(&self, homework_id: String, done: bool) -> Result<(), Error> {
+        let data = json!({
+            "listeTAF": [
+                {
+                    "E": 2,
+                    "N": homework_id,
+                    "TAFFait": done
+                }
+            ]
+        });
+
+        let _: serde_json::Value = self
+            .call(Function::StudentHomeworkEntry, Some(Tab::Homework), data)
+            .await?;
+
+        Ok(())
+    }
+
     /// Returns the date range allowed for the timetable.
     pub fn boundary_dates(&self) -> BoundaryDates {
         BoundaryDates {
