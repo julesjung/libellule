@@ -42,6 +42,7 @@ fn lesson(
     let mut subject = None;
     let mut locations = Vec::new();
     let mut groups = Vec::new();
+    let mut staff = Vec::new();
 
     for information in raw.information.value.into_iter() {
         match information.kind {
@@ -60,6 +61,7 @@ fn lesson(
                 id: information.id.unwrap(),
                 name: information.label,
             }),
+            34 => staff.push(information.label),
             _ => return Err(ConversionError::Parse),
         };
     }
@@ -80,6 +82,7 @@ fn lesson(
         subject: subject.unwrap(),
         locations,
         groups,
+        staff,
         color: raw.color,
         status: raw.status,
         cancelled: raw.cancelled,
