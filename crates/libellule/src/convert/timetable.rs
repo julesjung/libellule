@@ -12,6 +12,8 @@ pub(crate) fn timetable(
         .map(|lesson| self::lesson(lesson, parameters, raw.start_place))
         .collect::<Result<_, _>>()?;
 
+    remove_replaced_lessons(&mut lessons);
+
     lessons.sort_by_key(|lesson| lesson.start);
 
     let lunch_break_start = parameters.place_to_time(raw.lunch_break_start - raw.start_place);
@@ -82,4 +84,28 @@ fn lesson(
         status: raw.status,
         cancelled: raw.cancelled,
     })
+}
+
+fn remove_replaced_lessons(lessons: &mut Vec<model::Lesson>) {
+    let mut active: Vec<_> = lessons
+        .iter()
+        .filter(|lesson| !lesson.cancelled)
+        .map(|lesson| (lesson.start, lesson.end))
+        .collect();
+
+    active.sort_unstable();
+    active.dedup_by(|next, prev| {
+        let connected = next.0 <= prev.1;
+        if connected {
+            prev.1 = prev.1.max(next.1);
+        }
+        connected
+    });
+
+    lessons.retain(|lesson| {
+        !lesson.cancelled
+            || !active
+                .iter()
+                .any(|&(start, end)| start <= lesson.start && end >= lesson.end)
+    });
 }
