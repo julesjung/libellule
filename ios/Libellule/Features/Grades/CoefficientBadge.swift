@@ -8,11 +8,19 @@
 import SwiftUI
 
 struct CoefficientBadge: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let coefficient: Decimal
     let tint: Color
     
-    private var fill: Decimal {
-        min(0.5, 0.10 + 0.16 * max(0, coefficient - 0.5))
+    private var fill: Color {
+        let strength = min(max((NSDecimalNumber(decimal: coefficient).doubleValue - 0.25) / 3, 0), 1)
+        var hue: CGFloat = 0, saturation: CGFloat = 0
+        UIColor(tint).getHue(&hue, saturation: &saturation, brightness: nil, alpha: nil)
+
+        return colorScheme == .dark
+            ? Color(hue: hue, saturation: min(saturation, 0.5), brightness: 0.28 + 0.17 * strength)
+            : Color(hue: hue, saturation: min(saturation, 0.12 + 0.28 * strength), brightness: 0.95 - 0.1 * strength)
     }
     
     var body: some View {
@@ -24,6 +32,6 @@ struct CoefficientBadge: View {
         .monospacedDigit()
         .padding(.horizontal, 8)
         .frame(minWidth: 36, minHeight: 24)
-        .background(tint.opacity((fill as NSDecimalNumber).doubleValue), in: Capsule())
+        .background(fill, in: Capsule())
     }
 }
