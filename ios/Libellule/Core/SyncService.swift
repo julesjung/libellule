@@ -9,10 +9,6 @@ import SwiftUI
 import SwiftData
 import LibelluleKit
 
-private struct SyncServiceKey: EnvironmentKey {
-    static var defaultValue: SyncService? = nil
-}
-
 extension EnvironmentValues {
     @Entry var syncService: SyncService = .shared
 }
@@ -21,33 +17,72 @@ extension EnvironmentValues {
 actor SyncService {
     private var client: Client?
     private var building: Task<Client, any Error>?
+    private var rejection: AppFailure?
+    private var account = 0
     
     static let shared = SyncService(modelContainer: Store.container)
     
     // MARK: - Session
     
     private func currentClient() async throws -> Client {
+        if let rejection { throw rejection }
         if let client { return client }
         if let building { return try await building.value }
         
+        let started = account
         let task = Task { try await ClientFactory.make() }
         building = task
-        defer { building = nil }
-        let fresh = try await task.value
-        client = fresh
         
-        return fresh
+        do {
+            let fresh = try await task.value
+            guard started == account else { throw CancellationError() }
+            building = nil
+            client = fresh
+            return fresh
+        } catch {
+            if started == account {
+                building = nil
+                let failure = AppFailure(error)
+                if failure.needsLogin { rejection = failure }
+            }
+            throw error
+        }
     }
     
     private func withClient<T: Sendable>(_ call: (Client) async throws -> T) async throws -> T {
+        let started = account
+        let current = try await currentClient()
+        let value: T
+        
         do {
-            return try await call(currentClient())
-        } catch {
-            client = nil
+            value = try await call(current)
+        } catch where AppFailure(error).isSessionExpired {
+            if client === current { client = nil }
+            value = try await call(currentClient())
+        }
+        
+        guard started == account else { throw CancellationError() }
+        return value
+    }
+    
+    private func refresh(_ key: String, _ work: () async throws -> Void) async {
+        do {
+            try await work()
+            await SyncStatus.shared.record(nil, for: key)
+        } catch is CancellationError {
             
-            return try await call(currentClient())
+        } catch {
+            modelContext.rollback()
+            await SyncStatus.shared.record(AppFailure(error), for: key)
         }
     }
+    
+    private func isFresh(_ fetchedAt: Date?) -> Bool {
+        guard let fetchedAt else { return false }
+        return Date.now.timeIntervalSince(fetchedAt) < 15 * 60
+    }
+    
+    // MARK: - Acccount
     
     func login(url: String, username: String, password: String) async throws(AppFailure) -> AppParameters {
         do {
@@ -83,8 +118,10 @@ actor SyncService {
     }
     
     private func forgetAccount() async throws {
+        account += 1
         client = nil
         building = nil
+        rejection = nil
         
         try KeychainService.shared.delete(forKey: "username")
         try KeychainService.shared.delete(forKey: "password")
@@ -96,6 +133,7 @@ actor SyncService {
         try modelContext.save()
         
         AppParameters.delete()
+        await SyncStatus.shared.reset()
     }
     
     private func deleteAll<Model: PersistentModel>(_ type: Model.Type) throws {
@@ -104,116 +142,84 @@ actor SyncService {
         }
     }
     
+    // MARK: - Timetable
+    
     func refreshDayIfStale(_ date: String) async {
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedDay>(predicate: #Predicate { $0.date == date })
-        ),
-           let fetchedAt = existing.first?.fetchedAt,
-           Date.now.timeIntervalSince(fetchedAt) < 15 * 60 {
-            return
-        }
+        let cached = try? modelContext.fetch(FetchDescriptor<CachedDay>(predicate: #Predicate { $0.date == date }))
+        guard !isFresh(cached?.first?.fetchedAt) else { return }
         await refreshDay(date)
     }
     
     func refreshDay(_ date: String) async {
-        guard let timetable = try? await withClient({ client in
-            return try? await client.timetable(date: date)
-        }) else { return }
-        
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedDay>(predicate: #Predicate { $0.date == date })
-        ).first {
-            modelContext.delete(existing)
+        await refresh(SyncKey.day(date)) {
+            let timetable = try await withClient { try await $0.timetable(date: date) }
+            
+            for old in try modelContext.fetch(FetchDescriptor<CachedDay>(predicate: #Predicate { $0.date == date })) {
+                modelContext.delete(old)
+            }
+            modelContext.insert(CachedDay(date: date, lessons: timetable.lessons.map(CachedLesson.init)))
+            try modelContext.save()
         }
-        
-        modelContext.insert(CachedDay(
-            date: date,
-            lessons: timetable.lessons.map(CachedLesson.init))
-        )
-        
-        try? modelContext.save()
     }
     
+    // MARK: - Homework
+    
     func refreshHomeworkIfStale(_ date: Date) async {
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedHomework>(predicate: #Predicate { $0.date == date })
-        ),
-           let fetchedAt = existing.first?.fetchedAt,
-           Date.now.timeIntervalSince(fetchedAt) < 15 * 60 {
-            return
-        }
+        let cached = try? modelContext.fetch(FetchDescriptor<CachedHomework>(predicate: #Predicate { $0.date == date }))
+        guard !isFresh(cached?.first?.fetchedAt) else { return }
         await refreshHomework(date)
     }
     
     func refreshHomework(_ date: Date) async {
-        guard let homework = try? await withClient({ client in
-            try await client.homework(date: FFIDate.date.string(from: date))
-        }) else { return }
-        
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedHomework>(predicate: #Predicate { $0.date == date })
-        ).first {
-            modelContext.delete(existing)
+        await refresh(SyncKey.homework(date)) {
+            let homework = try await withClient { try await $0.homework(date: FFIDate.date.string(from: date)) }
+            
+            for old in try modelContext.fetch(FetchDescriptor<CachedHomework>(predicate: #Predicate { $0.date == date })) {
+                modelContext.delete(old)
+            }
+            modelContext.insert(CachedHomework(date: date, homework: homework))
+            try modelContext.save()
         }
-        
-        modelContext.insert(CachedHomework(date: date, homework: homework))
-        
-        try? modelContext.save()
     }
     
+    // MARK: - Menu
+    
     func refreshMenuIfStale(_ date: Date) async {
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedMenu>(predicate: #Predicate { $0.date == date })
-        ),
-           let fetchedAt = existing.first?.fetchedAt,
-           Date.now.timeIntervalSince(fetchedAt) < 15 * 60 {
-            return
-        }
+        let cached = try? modelContext.fetch(FetchDescriptor<CachedMenu>(predicate: #Predicate { $0.date == date }))
+        guard !isFresh(cached?.first?.fetchedAt) else { return }
         await refreshMenu(date)
     }
     
     func refreshMenu(_ date: Date) async {
-        guard let menu = try? await withClient({ client in
-            return try await client.menu(date: FFIDate.date.string(from: date))
-        }) else { return }
-        
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedMenu>(predicate: #Predicate { $0.date == date })
-        ).first {
-            modelContext.delete(existing)
+        await refresh(SyncKey.menu(date)) {
+            let menu = try await withClient { try await $0.menu(date: FFIDate.date.string(from: date)) }
+            
+            for old in try modelContext.fetch(FetchDescriptor<CachedMenu>(predicate: #Predicate { $0.date == date })) {
+                modelContext.delete(old)
+            }
+            modelContext.insert(CachedMenu(date: date, menu: menu))
+            try modelContext.save()
         }
-        
-        modelContext.insert(CachedMenu(date: date, menu: menu))
-        
-        try? modelContext.save()
     }
     
-    func refreshGradesIfStale(_ period: String) async {
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == period })
-        ),
-           let fetchedAt = existing.first?.fetchedAt,
-           Date.now.timeIntervalSince(fetchedAt) < 15 * 60 {
-            return
-        }
-
-        await refreshGrades(period)
+    // MARK: - Grades
+    
+    func refreshGradesIfStale(_ periodName: String) async {
+        let cached = try? modelContext.fetch(FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == periodName }))
+        guard !isFresh(cached?.first?.fetchedAt) else { return }
+        await refreshGrades(periodName)
     }
     
     func refreshGrades(_ periodName: String) async {
-        guard let period = try? await withClient({ client in
-            return try! await client.grades(periodName: periodName)
-        }) else { return }
-        
-        if let existing = try? modelContext.fetch(
-            FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == periodName })
-        ).first {
-            modelContext.delete(existing)
+        await refresh(SyncKey.grades(periodName)) {
+            let period = try await withClient { try await $0.grades(periodName: periodName) }
+            
+            for old in try modelContext.fetch(FetchDescriptor<CachedPeriod>(predicate: #Predicate { $0.name == periodName })) {
+                modelContext.delete(old)
+            }
+            modelContext.insert(CachedPeriod(periodName: periodName, period: period))
+            try modelContext.save()
         }
-
-        modelContext.insert(CachedPeriod(periodName: periodName, period: period))
-
-        try? modelContext.save()
     }
 }
 

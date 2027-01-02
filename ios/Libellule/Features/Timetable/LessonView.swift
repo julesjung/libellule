@@ -48,17 +48,14 @@ struct LessonView: View {
                     Text(status)
                         .font(.subheadline.bold())
                 }
-
-                VStack(alignment: .leading) {
-                    if !teachers.isEmpty {
-                        Text(teachers)
+                if !teachers.isEmpty {
+                    Text(teachers)
+                        .font(.subheadline)
+                }
+                if !rooms.isEmpty {
+                    HStack {
+                        Text(rooms)
                             .font(.subheadline)
-                    }
-                    if !rooms.isEmpty {
-                        HStack {
-                            Text(rooms)
-                                .font(.subheadline)
-                        }
                     }
                 }
             }

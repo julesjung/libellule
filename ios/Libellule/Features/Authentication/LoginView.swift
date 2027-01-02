@@ -9,22 +9,28 @@ import SwiftUI
 import LibelluleKit
 
 struct LoginView: View {
-    @Environment(\.syncService) private var syncService
+    @Environment(\.syncService) private var sync
+    
+    private let onLogin: (AppParameters) -> Void
     
     @State private var url: String = ""
     @State private var username: String = ""
     @State private var password: String = ""
     @State private var failure: AppFailure?
-    @State private var loading = false
-    
-    @Binding var appParameters: AppParameters?
-    
+    @State private var isLoading = false
     @FocusState private var focusedField: Field?
-
+    
     private enum Field {
-        case url
-        case username
-        case password
+        case url, username, password
+    }
+    
+    init(url: String = "", onLogin: @escaping (AppParameters) -> Void) {
+        self.onLogin = onLogin
+        self._url = State(initialValue: url)
+    }
+    
+    private var canSubmit: Bool {
+        !isLoading && !url.isEmpty && !username.isEmpty && !password.isEmpty
     }
 
     var body: some View {
@@ -36,11 +42,12 @@ struct LoginView: View {
                         TextField("URL de l'instance PRONOTE", text: $url)
                             .focused($focusedField, equals: .url)
                             .textContentType(.URL)
+                            .keyboardType(.URL)
                             .submitLabel(.continue)
-                            .onSubmit {
-                                focusedField = .username
-                            }
+                            .onSubmit { focusedField = .username }
                     }
+                } footer: {
+                    Text("Ouvre PRONOTE dans ton navigateur et copie l'adresse de la page. Exemple : https://0123456a.index-education.net/pronote/eleve.html")
                 }
                 
                 Section {
@@ -50,23 +57,18 @@ struct LoginView: View {
                             .focused($focusedField, equals: .username)
                             .textContentType(.username)
                             .submitLabel(.continue)
-                            .onSubmit {
-                                focusedField = .password
-                            }
+                            .onSubmit { focusedField = .password }
                     }
-                    
                     HStack {
                         Image(systemName: "key")
                         SecureField("Mot de passe", text: $password)
                             .focused($focusedField, equals: .password)
                             .textContentType(.password)
                             .submitLabel(.done)
-                            .onSubmit {
-                                Task {
-                                    await login()
-                                }
-                            }
+                            .onSubmit { login() }
                     }
+                } footer: {
+                    Text("Les mêmes que sur le site de PRONOTE, avec un compte élève. Ils restent sur cet appareil.")
                 }
                 
                 if let failure {
@@ -78,19 +80,13 @@ struct LoginView: View {
                 }
             
                 Section {
-                    Button {
-                        Task {
-                            await login()
-                        }
-                    } label: {
+                    Button(action: login) {
                         HStack {
-                            if loading {
-                                ProgressView()
-                            }
+                            if isLoading { ProgressView() }
                             Text("Connexion")
                         }
                     }
-                    .disabled(loading || url.isEmpty || username.isEmpty || password.isEmpty)
+                    .disabled(!canSubmit)
                 }
             }
             .autocorrectionDisabled(true)
@@ -99,17 +95,18 @@ struct LoginView: View {
         }
     }
     
-    private func login() async {
-        do {
-            loading = true
-            appParameters = try await syncService.login(url: url, username: username, password: password)
-            if let data = try? JSONEncoder().encode(appParameters) {
-                UserDefaults.standard.set(data, forKey: "app")
+    private func login() {
+        guard canSubmit else { return }
+        isLoading = true
+        failure = nil
+        
+        Task {
+            defer { isLoading = false }
+            do {
+                onLogin(try await sync.login(url: url, username: username, password: password))
+            } catch {
+                failure = AppFailure(error)
             }
-            try? KeychainService.shared.save(value: username, forKey: "username")
-            try? KeychainService.shared.save(value: password, forKey: "password")
-        } catch {
-            failure = AppFailure(error)
         }
     }
 }

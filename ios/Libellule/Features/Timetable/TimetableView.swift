@@ -92,7 +92,7 @@ struct TimetableView: View {
                     NavigationLink {
                         MenuView(date: dateBinding.wrappedValue)
                     } label: {
-                        Image(systemName: "menucard")
+                        Label("Menu de la cantine", systemImage: "menucard")
                     }
                 }
             }

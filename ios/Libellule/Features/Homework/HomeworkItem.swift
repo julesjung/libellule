@@ -20,11 +20,10 @@ struct HomeworkItem: View {
                     .font(.subheadline)
             }
             Spacer()
-            Button(action: { }) {
-                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(item.done ? .accent : .gray)
+            if item.done {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.accent)
             }
-            .disabled(true)
         }
     }
 }

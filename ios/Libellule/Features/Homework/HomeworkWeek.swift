@@ -19,7 +19,12 @@ struct HomeworkWeek: View {
     }
     
     var body: some View {
-        Group {
+        SyncedContent(
+            key: SyncKey.homework(date),
+            isCached: !homeworkWeeks.isEmpty
+        ) {
+            await sync.refreshHomework(date)
+        } content: {
             if let items = homeworkWeeks.first?.items, !items.isEmpty {
                 HomeworkList(items: items)
             } else {

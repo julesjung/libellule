@@ -21,7 +21,9 @@ struct MenuView: View {
     }
     
     var body: some View {
-        Group {
+        SyncedContent(key: SyncKey.menu(date), isCached: !menu.isEmpty) {
+            await sync.refreshMenu(date)
+        } content: {
             if let menu = self.menu.first {
                 Picker("Repas", selection: $selectedMeal) {
                     Text("Midi").tag(Meal.lunch)
@@ -73,7 +75,7 @@ struct MenuView: View {
                             }
                             .listStyle(.plain)
                         } else {
-                            ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a été renseigné pour cette date"))
+                            ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a pas été renseigné pour cette date"))
                         }
                     case .dinner:
                         if let dinner = menu.dinner {
@@ -116,12 +118,12 @@ struct MenuView: View {
                             }
                             .listStyle(.plain)
                         } else {
-                            ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a été renseigné pour cette date"))
+                            ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a pas été renseigné pour cette date"))
                         }
                     }
                 }
             } else {
-                ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a été renseigné pour cette date"))
+                ContentUnavailableView("Pas de menu", systemImage: "menucard", description: Text("Le menu n'a pas été renseigné pour cette date"))
             }
         }
         .task {

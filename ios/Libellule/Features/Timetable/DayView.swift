@@ -19,12 +19,10 @@ struct DayView: View {
     }
     
     var body: some View {
-        Group {
-            if let day = days.first {
-                LessonList(lessons: day.lessons.sorted { $0.start < $1.start })
-            } else {
-                ContentUnavailableView("Aucun cours", systemImage: "beach.umbrella")
-            }
+        SyncedContent(key: SyncKey.day(date), isCached: !days.isEmpty) {
+            await sync.refreshDay(date)
+        } content: {
+            LessonList(lessons: days.first?.lessons.sorted { $0.start < $1.start } ?? [])
         }
         .refreshable {
             await sync.refreshDay(date)

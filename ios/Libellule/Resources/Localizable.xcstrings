@@ -41,6 +41,9 @@
         }
       }
     },
+    "Chargement..." : {
+
+    },
     "Choisir une date" : {
 
     },
@@ -83,19 +86,22 @@
     "Dispensé" : {
 
     },
+    "Données peut-être anciennes. %@" : {
+
+    },
     "Emploi du temps" : {
 
     },
     "Entrée" : {
 
     },
-    "Hello, World!" : {
-
-    },
     "Inapte" : {
 
     },
-    "Le menu n'a été renseigné pour cette date" : {
+    "Le menu n'a pas été renseigné pour cette date" : {
+
+    },
+    "Les mêmes que sur le site de PRONOTE, avec un compte élève. Ils restent sur cet appareil." : {
 
     },
     "Les notes de cette période apparaîtront ici" : {
@@ -107,13 +113,16 @@
     "Menu" : {
 
     },
-    "mercredi 9 septembre" : {
+    "Menu de la cantine" : {
 
     },
     "Midi" : {
 
     },
     "Min. %@" : {
+
+    },
+    "Mise à jour impossible" : {
 
     },
     "Mot de passe" : {
@@ -155,6 +164,9 @@
         }
       }
     },
+    "Ouvre PRONOTE dans ton navigateur et copie l'adresse de la page. Exemple : https://0123456a.index-education.net/pronote/eleve.html" : {
+
+    },
     "Pas de menu" : {
 
     },
@@ -170,13 +182,22 @@
     "Produits laitiers" : {
 
     },
+    "Réessayer" : {
+
+    },
     "Repas" : {
 
     },
     "Se déconnecter" : {
 
     },
+    "Se reconnecter" : {
+
+    },
     "Semaine %@" : {
+
+    },
+    "Signaler" : {
 
     },
     "Signaler le problème" : {
@@ -197,9 +218,6 @@
       }
     },
     "Tes identifiants et les données enregistrées sur cet appareil seront effacés." : {
-
-    },
-    "Updated just now" : {
 
     },
     "URL de l'instance PRONOTE" : {

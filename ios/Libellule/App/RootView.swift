@@ -21,8 +21,15 @@ struct RootView: View {
                 .id(session)
                 .environment(\.showLogin) { showingLogin = true }
                 .environment(\.signOut) { signOut() }
+                .sheet(isPresented: $showingLogin) {
+                    LoginView(url: appParameters.instanceUrl) {
+                        self.appParameters = $0
+                        session += 1
+                        showingLogin = false
+                    }
+                }
         } else {
-            LoginView(appParameters: $appParameters)
+            LoginView { self.appParameters = $0 }
         }
     }
     

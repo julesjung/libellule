@@ -20,10 +20,16 @@ struct GradesView: View {
         selectedPeriod = defaultPeriod
     }
     
+    private var period: CachedPeriod? {
+        periods.first { $0.name == selectedPeriod }
+    }
+    
     var body: some View {
         NavigationStack {
-            Group {
-                if let period = self.periods.first(where: { $0.name == selectedPeriod }) {
+            SyncedContent(key: SyncKey.grades(selectedPeriod), isCached: period != nil) {
+                await sync.refreshGrades(selectedPeriod)
+            } content: {
+                if let period, !period.subjects.isEmpty {
                     GradesList(period: period) {
                         await sync.refreshGrades(selectedPeriod)
                     }
